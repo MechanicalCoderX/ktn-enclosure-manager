@@ -39,6 +39,30 @@ test.describe("authentication", () => {
     await expect(page.getByLabel("Confirm password")).toBeVisible();
   });
 
+  test("anonymous mode loads the dashboard without a session", async ({ page }) => {
+    let enclosuresRequested = false;
+    await page.route("**/api/auth/status", (route) =>
+      route.fulfill({
+        json: {
+          auth_required: false,
+          anonymous_ident_allowed: false,
+          needs_bootstrap: false,
+          user: null,
+        },
+      }),
+    );
+    await page.route("**/api/enclosures", (route) => {
+      enclosuresRequested = ******;
+      return route.fulfill({ json: [] });
+    });
+
+    await page.goto("/");
+
+    await expect(page.locator(".topbar .badge.warning")).toHaveText("unauthenticated");
+    await expect(page.getByText("No SES enclosure detected.")).toBeVisible();
+    expect(enclosuresRequested).toBe(******);
+  });
+
   test("bootstrap then reach the dashboard", async ({ page }) => {
     await bootstrapAndLogin(page);
     await expect(page.getByRole("button", { name: /Sign out/ })).toBeVisible();

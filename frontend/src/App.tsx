@@ -391,6 +391,7 @@ export function App() {
   }, [changingPassword]);
   const [signOutNotice, setSignOutNotice] = useState<string | null>(null);
   const [theme, setTheme] = useTheme();
+  const canAccessDashboard = ready && (Boolean(user) || !authRequired);
 
   useEffect(() => {
     api
@@ -406,7 +407,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    if (!canAccessDashboard) return;
     api
       .enclosures()
       .then((list) => {
@@ -414,7 +415,7 @@ export function App() {
         if (list.length > 0) setSelectedEnclosure((prev) => prev ?? list[0].logical_id);
       })
       .catch((e: ApiError) => setError(e.message));
-  }, [user]);
+  }, [canAccessDashboard]);
 
   const refreshBays = useCallback(async () => {
     if (!selectedEnclosure) return;
@@ -438,7 +439,7 @@ export function App() {
   usePolling(
     refreshBays,
     POLL_BAYS_MS,
-    Boolean(user && selectedEnclosure),
+    Boolean(canAccessDashboard && selectedEnclosure),
   );
 
   const identNow = useIdentExpiry(bays, clockOffsetMs, refreshBays);
@@ -451,7 +452,7 @@ export function App() {
   usePolling(
     loadChassis,
     POLL_CHASSIS_MS,
-    Boolean(user && selectedEnclosure && tab === "chassis"),
+    Boolean(canAccessDashboard && selectedEnclosure && tab === "chassis"),
   );
 
   const signOut = () =>
