@@ -31,7 +31,7 @@ dev = [
     # gate (verify.yml runs mypy from it), so a new mypy release cannot turn
     # the gate red on an unchanged commit, and local runs match CI. Bump it
     # deliberately; Dependabot's /backend entry sees this line.
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     # Imported by tests; declared rather than left to arrive transitively.
     "packaging>=24",
     "pyyaml>=6.0",
